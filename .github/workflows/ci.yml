@@ -1,0 +1,42 @@
+name: Lean 4.36.0 & Zero-Float Oracle Verification
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install elan and Lean 4.36.0
+        run: |
+          curl https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -sSf | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> $GITHUB_PATH
+          "$HOME/.elan/bin/elan" show
+
+      - name: Build zero-Mathlib Lean 4.36.0 targets
+        run: lake build
+
+      - name: Audit #print axioms (verbatim match)
+        run: |
+          lake env lean VerifyAxioms.lean > /tmp/ci_axioms.txt
+          cat /tmp/ci_axioms.txt
+          python3 -c '
+          from pathlib import Path
+          a = Path("audit_artifacts/verify_axioms_output.txt").read_text(encoding="utf-8").replace("\r\n", "\n").strip()
+          b = Path("/tmp/ci_axioms.txt").read_text(encoding="utf-8").replace("\r\n", "\n").strip()
+          assert a == b, f"Axiom output drift!\nExpected:\n{a}\nGot:\n{b}"
+          print("Verbatim #print axioms match confirmed.")
+          '
+
+      - name: Independent kernel verification via leanchecker --fresh
+        run: |
+          lake env leanchecker --fresh Solution
+          lake env leanchecker --fresh CosetDerangementZ6
+
+      - name: Run AST-audited zero-float Python oracle & live tamper test
+        run: python3 scripts/verify_coset_derangement.py --tamper-test

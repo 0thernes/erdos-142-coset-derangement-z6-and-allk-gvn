@@ -1,0 +1,32 @@
+schema_version: "1.0"
+title: "Coset-Derangement Asymmetric Slice Rank on (Z/6Z)^n and All-k All-Slot Generalized von Neumann"
+author:
+  name: "Alexander Stephen Donahue"
+  orcid: "0009-0006-8168-9648"
+  affiliation: "Independent Researcher, Spokane, WA, USA"
+  email: "0_0@0thernes.art"
+repository: "https://github.com/0thernes/erdos-142-coset-derangement-z6-and-allk-gvn"
+license:
+  code: "Apache-2.0"
+  manuscript: "CC-BY-4.0"
+lean_toolchain: "leanprover/lean4:v4.36.0"
+mathlib: false
+challenge_module: "Challenge"
+solution_module: "Solution"
+axiom_audit_module: "VerifyAxioms"
+permitted_axioms:
+  - "propext"
+  - "Classical.choice"
+  - "Quot.sound"
+epistemic_scope:
+  peer_reviewed: false
+  erdos_142_open_status: "OPEN (this work proves explicit finite-group composite progression bounds, exact small-dimension extremals, and finite-cyclic all-k all-slot Generalized von Neumann bounds; the asymptotic Erdős #142 conjecture on integer r_k(N) remains open)"
+  prior_work_credited:
+    - "Tao (2016) slice rank"
+    - "Ellenberg & Gijswijt (2017) cap sets"
+    - "Fox & Lovász (2017) arithmetic removal"
+    - "Elsholtz & Pach (2020) composite moduli"
+    - "Pach & Palincza (2022) SIAM J. Discrete Math. (5.709^n & r_6((Z/6Z)^2) = 25)"
+    - "Gowers (2001) uniformity norms & Generalized von Neumann"
+    - "Karam (2026) high-rank multilinear structures"
+    - "Donahue (2026) CampaignV58 (prior r_4((Z/6Z)^2) = 17)"

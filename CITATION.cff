@@ -1,0 +1,23 @@
+cff-version: 1.2.0
+message: "If you cite this formalization or white paper, please use the metadata below."
+type: software
+title: "Coset-Derangement Asymmetric Slice Rank for Progression-Free Sets in (Z/6Z)^n and (Z/(6t)Z)^n, Exact Composite Extremals, and All-k All-Slot Generalized von Neumann"
+version: "1.0.0"
+date-released: "2026-12-23"
+authors:
+  - family-names: "Donahue"
+    given-names: "Alexander Stephen"
+    orcid: "https://orcid.org/0009-0006-8168-9648"
+    affiliation: "Independent Researcher, Spokane, WA, USA"
+    email: "0_0@0thernes.art"
+repository-code: "https://github.com/0thernes/erdos-142-coset-derangement-z6-and-allk-gvn"
+url: "https://0thernes.art"
+license: "Apache-2.0"
+keywords:
+  - additive combinatorics
+  - slice rank
+  - arithmetic progressions
+  - Gowers norms
+  - generalized von Neumann theorem
+  - Lean 4
+  - formal verification

@@ -1,0 +1,26 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "Solution",
+  "theorems": [
+    "Challenge.target_r4_z6_explicit_562",
+    "Challenge.target_r5_z6_explicit_570",
+    "Challenge.target_r6_z6_explicit_elementary_575",
+    "Challenge.target_r4_unbalanced_explicit_281",
+    "Challenge.target_r5_unbalanced_explicit_285",
+    "Challenge.target_r4_z6t_explicit_562",
+    "Challenge.target_r5_z6t_explicit_570",
+    "Challenge.target_r6_z6t_explicit_575",
+    "Challenge.target_nonabelian_group_f3_r4",
+    "Challenge.target_oddPrime_p5_explicit_920",
+    "Challenge.target_oddPrime_p7_explicit_1280",
+    "Challenge.target_strict_improvement_pach_palincza",
+    "Challenge.target_complement_cap_lower_bound",
+    "Challenge.target_two_fiber_pigeonhole_and_superhalf",
+    "Challenge.target_exact_1d_and_2d_extremals",
+    "Challenge.target_generalized_von_neumann_all_k_all_slot",
+    "Challenge.target_kap_free_gowers_lower_bound_all_k",
+    "Challenge.target_k5_coprime6_and_prime7_corollaries",
+    "Challenge.target_nonvacuity_and_controls"
+  ],
+  "permitted_axioms": ["propext", "Classical.choice", "Quot.sound"]
+}

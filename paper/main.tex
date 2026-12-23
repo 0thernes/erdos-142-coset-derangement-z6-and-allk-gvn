@@ -1,0 +1,597 @@
+\documentclass[11pt,reqno]{amsart}
+
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{placeins}
+\usepackage{microtype}
+\usepackage[margin=1in]{geometry}
+\usepackage[obeyspaces,spaces]{url}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\code}[1]{{\small\texttt{#1}}}
+\newcommand{\us}{\_\allowbreak}
+
+\title[Coset-Derangement Slice Rank on \texorpdfstring{$(\Z/6\Z)^n$}{(Z/6Z)\^{}n} and All-\texorpdfstring{$k$}{k} All-Slot GvN]{%
+Coset-Derangement Asymmetric Slice Rank on $(\Z/6\Z)^n$,\\
+Exact Composite Extremals, and All-$k$ All-Slot\\
+Generalized von Neumann in Zero-Mathlib Lean 4}
+
+\author{Alexander Stephen Donahue}
+\address{Independent Researcher, Spokane, WA, USA}
+\email{0\_0@0thernes.art}
+\thanks{ORCID: \href{https://orcid.org/0009-0006-8168-9648}{0009-0006-8168-9648}.
+Status: Preprint, not peer reviewed. Code license: Apache-2.0; manuscript license: CC-BY-4.0.
+Repository: \url{https://github.com/0thernes/erdos-142-coset-derangement-z6-and-allk-gvn}.
+AI-assistance disclosure: Proof exploration, Lean~4 formalization, and manuscript drafting were
+conducted with AI coding-agent assistance; every formal theorem is machine-checked by the
+Lean~4.36.0 kernel (zero Mathlib, \code{autoImplicit = false}, \code{warningAsError = true}),
+re-verified via \code{lake env leanchecker --fresh}, and cross-checked by an independent
+AST-audited zero-float Python oracle.}
+
+\date{December 23, 2026}
+
+\begin{document}
+
+\begin{abstract}
+We introduce the \emph{coset-derangement asymmetric slice-rank method} for avoiding
+proper arithmetic progressions in finite composite product groups, obtaining the first
+completely elementary, explicit-for-all-$n$ exponential upper bounds on
+$r_4((\Z/6\Z)^n)$ and $r_5((\Z/6\Z)^n)$ that strictly improve the asymptotic
+$5.709^n$ bound of Pach and Palincza (\emph{SIAM J.\ Discrete Math.}, 2022) without
+invoking regularity or the Fox--Lov\'asz arithmetic triangle removal lemma.
+Specifically, for every integer $n \ge 1$,
+\[
+  r_4\bigl((\Z/6\Z)^n\bigr) \le 4 \cdot 5.62^n + 3^n \le 5 \cdot 5.62^n,
+  \qquad
+  r_5\bigl((\Z/6\Z)^n\bigr) \le 4 \cdot 5.70^n + 3^n \le 5 \cdot 5.70^n,
+\]
+and by the same elementary mechanism (zero removal lemma),
+\[
+  r_6\bigl((\Z/6\Z)^n\bigr) \le 4 \cdot 5.75^n + 3^n \le 5 \cdot 5.75^n.
+\]
+The continuous optimum of our asymmetric tensor coupling gives $5.6176^n$ for $r_4$
+($+32.4\%$ faster exponential decay than $5.709^n$; our rational certificate $5.62^n$
+achieves $>+31.6\%$ faster decay) and $5.6939^n$ for $r_5$. The framework extends
+uniformly to unbalanced products $\mathrm{Fin}\,M \times \F_3^n$, all moduli
+$(\Z/6t\Z)^n$ ($t \ge 1$), arbitrary non-abelian finite groups $G \times \F_3^n$
+admitting $2$-torsion coset blocks (instantiated on $S_3$), and odd-step $3$-AP-free
+subsets of $\F_2^n \times \F_p^n$ for every odd prime $p \ge 3$ (explicitly
+$9.20^n < 10^n$ at $p=5$ and $12.80^n < 14^n$ at $p=7$).
+
+In parallel, we establish a universal \emph{Complement-Cap lower bound}
+$r_4((\Z/6\Z)^n) \ge (2^n - 2)\,r_3(\F_3^n) + 3^n$ (giving
+$r_4((\Z/6\Z)^3) \ge 81 > 72$), a universal two-fiber intersection pigeonhole bound
+$|F_r| + |F_s| \le 3^n + 1$, exact $1$D extremals $(4,4,5)$, a one-line LP-dual proof
+of Pach--Palincza Theorem~1.2 ($r_6((\Z/6\Z)^2) = 25$), and the new exact composite
+extremal $r_5((\Z/6\Z)^2) = 19$ (completing the strict chain $17 < 19 < 25$ alongside
+prior $r_4((\Z/6\Z)^2)=17$). Finally, we give a self-contained zero-Mathlib Lean~4
+formalization of the \emph{all-$k$, all-slot ($\min_i$), all-coprime-$N$ Generalized
+von Neumann theorem} and the universal all-$k$ indicator telescoping deviation bound,
+strictly subsuming prime-only $k=5$ $U^4$ formulations. All $19$ exported targets are
+machine-checked in Lean~4.36.0 with zero Mathlib, zero \code{sorry}, zero
+\code{native\us decide}, and independent \code{leanchecker --fresh} verification.
+Erd\H{o}s Problem \#142 on integer $r_k(N)$ remains open.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction and Honest Scope}
+\label{sec:intro}
+
+The polynomial method breakthrough of Croot, Lev, and Pach~\cite{CrootLevPach2017},
+Ellenberg and Gijswijt~\cite{EllenbergGijswijt2017}, and Tao's symmetric slice-rank
+formulation~\cite{Tao2016SliceRank} resolved the cap set problem in $\F_3^n$ and
+established exponential savings for $3$-term arithmetic progression ($3$-AP) free sets
+in $(\Z/4\Z)^n$ and $\F_q^n$. Extending exponential savings to longer progressions
+($k \ge 4$) in composite cyclic powers $(\Z/m\Z)^n$ was studied systematically by
+Elsholtz and Pach~\cite{ElsholtzPach2020} and Pach and Palincza~\cite{PachPalincza2022}.
+In particular, Pach and Palincza~\cite{PachPalincza2022} proved that every subset
+$A \subseteq (\Z/6\Z)^n$ avoiding proper $6$-term arithmetic progressions satisfies
+$|A| \le 5.709^n$ for sufficiently large $n$, by combining the cap-set bound with
+the Fox--Lov\'asz~\cite{FoxLovasz2017} tight arithmetic triangle removal lemma in $\F_3^n$.
+
+Two structural obstacles stood in the way of a direct, elementary slice-rank attack on
+$r_k((\Z/6\Z)^n)$ for $k \in \{4,5,6\}$:
+\begin{enumerate}
+  \item \textbf{Single-fiber obstruction.} Under the Chinese Remainder isomorphism
+  $(\Z/6\Z)^n \cong \F_2^n \times \F_3^n$, a single fiber $\{0\} \times \F_3^n$ of
+  full cardinality $3^n$ contains \emph{no} proper $4$-AP: any progression with
+  constant $\F_2^n$-coordinate repeats after $3$ steps in $\F_3^n$
+  (Proposition~\ref{prop:single-fiber}). Hence single-fiber slice rank over $\F_3^n$
+  cannot beat $3^n$ per fiber ($6^n$ total).
+  \item \textbf{Asymmetric progression overlap.} In a proper $4$-AP
+  $x$, $x+d$, $x+2d$, $x+3d$ across two distinct fibers $r \ne s \in \F_2^n$ with
+  $a_1 + a_2 + a_3 = 0$ in $\F_3^n$, the four points are
+  $(r,a_1)$, $(s,a_2)$, $(r,a_3)$, and $(s,a_1)$: only \emph{one} coordinate $a_1$ appears
+  simultaneously in both fibers $r$ and $s$, whereas $a_2 \in F_s$ and $a_3 \in F_r$
+  are single-fiber constraints.
+\end{enumerate}
+
+\subsection*{Main contributions}
+We resolve both obstacles with a unified, purely linear-algebraic construction that
+requires no regularity lemma, no removal lemma, and no asymptotic ``sufficiently
+large $n$'' threshold:
+
+\begin{enumerate}
+  \item \textbf{Coset-Derangement Asymmetric Slice Rank (Section~\ref{sec:pillar1}).}
+  Partitioning the fiber index set $\mathrm{Fin}\,M$ into blocks of size
+  $L = \lceil (p_L/q_L)^n \rceil$ and defining a constructive cyclic derangement
+  $\pi(r) \ne r$ on the support of every point $a \in \F_3^n$ that appears in at least
+  two fibers of a block, we construct a diagonal $3$-tensor $T(u_1,u_2,u_3)$ on the
+  paired subset $A_{\mathrm{pair}} \subseteq A$ whose slice rank is controlled by
+  \emph{unequal} degree cutoffs $(d_1, d_2, d_3)$ with $d_1 + d_2 + d_3 \ge 2n - 2$.
+  Matching one heavy slot of multiplicity $M(L-1)$ against two light slots of
+  multiplicity $M$ immediately yields Theorems~\ref{thm:r4-562}--\ref{thm:odd-primes}:
+  \begin{itemize}
+    \item $r_4((\Z/6\Z)^n) \le 4 \cdot 5.62^n + 3^n \le 5 \cdot 5.62^n$ for all $n \ge 1$
+    (strictly beating $5.709^n$ by $>+31.6\%$ faster decay);
+    \item $r_5((\Z/6\Z)^n) \le 4 \cdot 5.70^n + 3^n \le 5 \cdot 5.70^n$ for all $n \ge 1$
+    (also strictly beating $5.709^n$);
+    \item $r_6((\Z/6\Z)^n) \le 4 \cdot 5.75^n + 3^n \le 5 \cdot 5.75^n$ for all $n \ge 1$
+    (elementary, zero Fox--Lov\'asz);
+    \item uniform unbalanced bounds on $\mathrm{Fin}\,M \times \F_3^n$, all moduli
+    $(\Z/6t\Z)^n$ ($t \ge 1$), non-abelian $2$-torsion groups $G \times \F_3^n$
+    (instantiated on $S_3$), and odd-step $3$-AP-free sets in $\F_2^n \times \F_p^n$
+    for all odd primes $p \ge 3$ ($9.20^n$ at $p=5$, $12.80^n$ at $p=7$).
+  \end{itemize}
+  \item \textbf{Complement-Cap Lower Bounds and Exact Extremals (Section~\ref{sec:pillar2}).}
+  We prove for all $n \ge 1$ and every cap set $C \subseteq \F_3^n$ that placing
+  $\F_3^n \setminus C$ on fiber $0$ and $C$ on all remaining $2^n - 1$ fibers produces
+  a proper $4$-AP-free subset of $(\Z/6\Z)^n$ of exact size $(2^n - 2)|C| + 3^n$
+  (giving $r_4((\Z/6\Z)^3) \ge 81 > 72 = 2^3 r_3(\F_3^3)$). We establish a universal
+  two-fiber intersection pigeonhole bound $|F_r| + |F_s| \le 3^n + 1$, exact $1$D
+  extremals $(4,4,5)$, a one-line LP-dual proof of Pach--Palincza Theorem~1.2
+  ($r_6((\Z/6\Z)^2)=25$), and the new exact composite extremal
+  $r_5((\Z/6\Z)^2)=19$, completing $17 < 19 < 25$ alongside prior
+  $r_4((\Z/6\Z)^2)=17$~\cite{Donahue2026CampaignV58}.
+  \item \textbf{All-$k$, All-Slot Generalized von Neumann and Telescoping (Section~\ref{sec:pillar3}).}
+  We prove in zero-Mathlib Lean~4 the symmetric all-$k$, \emph{all-slot} ($\min_i$),
+  all-coprime-$N$ Generalized von Neumann theorem (closing the last-slot-only
+  restriction of~\cite{Donahue2026CampaignV58}) and the exact cleared-integer
+  indicator telescoping theorem for every $k = m+1 \ge 2$ and every $N > m$ coprime
+  to $1,\dots,m$, strictly subsuming prime-only $k=5$ $U^4$ formalizations.
+\end{enumerate}
+
+\begin{remark}[Honest epistemic boundaries]
+This manuscript is \emph{not peer reviewed}. None of our theorems claims a resolution
+of Erd\H{o}s Problem~\#142 (asymptotic integer $r_k(N)$) or $r_4(\F_5^n)$, both of
+which remain open. For $r_6((\Z/6\Z)^n)$, our elementary base $5.75$ is slightly
+larger than the non-explicit Fox--Lov\'asz base $5.709$ of~\cite{PachPalincza2022};
+its value is complete elementarity and explicit validity for every $n \ge 1$.
+For $r_4$ and $r_5$, our bases $5.62$ and $5.70$ are both explicit for all $n \ge 1$
+and strictly smaller than $5.709$.
+\end{remark}
+
+\FloatBarrier
+
+\section{Pillar 1: Coset-Derangement Asymmetric Slice Rank}
+\label{sec:pillar1}
+
+\begin{definition}[Proper $k$-AP-free subset]
+For $m \ge 1$, $n \ge 0$, and $k \ge 1$, a subset $A \subseteq (\Z/m\Z)^n$ is
+\emph{proper $k$-AP-free} (\code{IsProperKAPFree}) if there do not exist
+$x, d \in (\Z/m\Z)^n$ such that $x + j d \in A$ for all $j \in \{0,\dots,k-1\}$ and
+the $k$ points $x + j d$ ($0 \le j < k$) are pairwise distinct. Denote by
+$r_k((\Z/m\Z)^n)$ the maximum cardinality of a proper $k$-AP-free subset of
+$(\Z/m\Z)^n$.
+\end{definition}
+
+Under the Chinese Remainder bijection $(\Z/6\Z)^n \cong \mathrm{Fin}(2^n) \times \F_3^n$,
+write $A_r = \{a \in \F_3^n : (r,a) \in A\}$ for the fiber over $r \in \mathrm{Fin}(2^n)$.
+If $r \ne s$ and $a_1, a_2, a_3 \in \F_3^n$ satisfy $a_1 + a_2 + a_3 = 0$ and are not
+all equal, then $(r,a_1), (s,a_2), (r,a_3), (s,a_1), (r,a_2), (s,a_3)$ is a genuine
+$6$-term arithmetic progression in $(\Z/6\Z)^n$ whose terms are pairwise distinct
+(\code{crt6\us ap\us witness}). Thus:
+\begin{itemize}
+  \item proper $4$-AP-freeness forbids $(r,a_1), (s,a_2), (r,a_3), (s,a_1) \in A$
+  (\code{Block4APFree});
+  \item proper $5$-AP-freeness forbids those four together with $(r,a_2) \in A$
+  (\code{Block5APFree});
+  \item proper $6$-AP-freeness forbids all six points (\code{Block6APFree}).
+\end{itemize}
+
+\subsection{Block partition, cyclic derangement, and weighted slice rank}
+
+Let $M \ge 1$, $L \ge 2$, and partition $\mathrm{Fin}\,M$ into
+$q = \lceil M/L \rceil = \text{\small\texttt{numBlocks}}(M, L)$ contiguous blocks
+$B_b = \{r \in \mathrm{Fin}\,M : \lfloor r/L \rfloor = b\}$, each of size at most $L$.
+For each $a \in \F_3^n$ and each block $B_b$, let $S_{b,a} = \{r \in B_b : (r,a) \in A\}$.
+If $|S_{b,a}| = 1$, call its unique element $(r,a)$ \emph{unpaired}; otherwise
+$|S_{b,a}| \ge 2$ and we define $\pi(r,a) \in S_{b,a} \setminus \{r\}$ to be the next
+element in cyclic order of $S_{b,a}$ (\code{blockPi}). Every block contributes at most
+one unpaired element per $a \in \F_p^n$, so the unpaired subset satisfies
+\[
+  |A_{\mathrm{unpair}}| \le \lceil M / L \rceil \cdot p^n
+  \qquad (\text{\small\texttt{card\_unpaired\_le}}),
+\]
+while every paired element $u = (r,a) \in A_{\mathrm{pair}}$ has a distinguished
+same-block partner $\pi(u) \ne r$ with $(\pi(u), a) \in A$.
+
+\begin{lemma}[Weighted-Coupling Master Slice-Rank Bound, \code{weighted\us srank\us master}]
+\label{lem:weighted-master}
+Let $p$ be prime, $n \ge 0$, $M \ge 1$, $L \ge 2$, and let $A \subseteq \mathrm{Fin}\,M \times \F_p^n$.
+Suppose $T : A_{\mathrm{pair}}^3 \to \F_p$ is diagonal ($T(u,u,u) \ne 0$ and
+$T(u_1,u_2,u_3) = 0$ unless $u_1 = u_2 = u_3$) and admits a slice decomposition
+\begin{align*}
+  T(u_1, u_2, u_3)
+  &= \sum_{k=1}^{W_1} \sum_{\deg e \le d_1} \mathbf{1}_{\kappa_1(u_1)=k}\, a_1^e \, G_{1,k,e}(u_2,u_3) \\
+  &\quad + \sum_{k=1}^{W_2} \sum_{\deg e \le d_2} \mathbf{1}_{\kappa_2(u_2)=k}\, a_2^e \, G_{2,k,e}(u_1,u_3) \\
+  &\quad + \sum_{k=1}^{W_3} \sum_{\deg e \le d_3} \mathbf{1}_{\kappa_3(u_3)=k}\, a_3^e \, G_{3,k,e}(u_1,u_2),
+\end{align*}
+where $\kappa_j : A_{\mathrm{pair}} \to \mathrm{Fin}\,W_j$ are arbitrary key maps and
+$M_p(p,n,d) = |\{e \in \{0,\dots,p-1\}^n : \sum_t e_t \le d\}|$. Then
+\[
+  |A| \le \lceil M/L \rceil \cdot p^n + W_1 M_p(p,n,d_1) + W_2 M_p(p,n,d_2) + W_3 M_p(p,n,d_3).
+\]
+\end{lemma}
+
+\begin{proof}
+By Tao's diagonal slice-rank lemma over $\F_p$ (\code{diag\us srank\us ge\us card}, proved
+constructively from Gaussian elimination \code{fp\us homogeneous\us nontrivial\us sol}),
+$|A_{\mathrm{pair}}|$ is bounded by the total number of slices
+$W_1 M_p(p,n,d_1) + W_2 M_p(p,n,d_2) + W_3 M_p(p,n,d_3)$. Adding
+$|A_{\mathrm{unpair}}| \le \lceil M/L \rceil p^n$ completes the proof.
+\end{proof}
+
+\subsection{Asymmetric tensor instantiations for \texorpdfstring{$r_4, r_5, r_6$}{r\_4, r\_5, r\_6} and odd primes \texorpdfstring{$p$}{p}}
+
+Let $u_j = (r_j, a_j) \in A_{\mathrm{pair}}$ ($j=1,2,3$) with partner
+$s_j = \pi(u_j) \ne r_j$ in the same block as $r_j$. Expand the indicator
+$\mathbf{1}_{a_1 + a_2 + a_3 = 0} = \prod_{t=1}^n (1 - (a_{1,t}+a_{2,t}+a_{3,t})^{p-1})$
+over $\F_p$ (total degree $(p-1)n$). For any $d_1, d_2, d_3$ satisfying
+$d_1 + d_2 + d_3 \ge (p-1)n - 2$, every monomial $a_1^{e_1} a_2^{e_2} a_3^{e_3}$ has
+at least one index $j$ with $\deg(e_j) \le d_j$ (\code{indicator\us asymmetric\us slice\us decomp}).
+We choose the coupling masks and key maps $\kappa_j$ as follows:
+
+\begin{enumerate}
+  \item \textbf{$r_4$ ($1$ heavy, $2$ light; \code{block4APFree\us asymmetric\us bound}):}
+  Define
+  \[
+    T_4(u_1, u_2, u_3)
+    = \mathbf{1}_{s_2 = s_1}\,\mathbf{1}_{r_3 = r_1}\,\mathbf{1}_{a_1+a_2+a_3=0}.
+  \]
+  On the diagonal $u_1 = u_2 = u_3 = (r,a)$, we have $s_2 = s_1 = \pi(u_1)$, $r_3 = r_1$,
+  and $3a = 0$ in $\F_3^n$, so $T_4(u,u,u) = 1$. Conversely, if $T_4(u_1,u_2,u_3) \ne 0$,
+  set $r := r_1 = r_3$ and $s := s_1 = s_2 \ne r$ (same block). Then
+  $(r,a_1) = u_1 \in A$, $(s,a_2) = (\pi(u_2), a_2) \in A$, $(r,a_3) = u_3 \in A$, and
+  $(s,a_1) = (\pi(u_1), a_1) \in A$. By \code{Block4APFree}, $a_1 = a_2 = a_3$, whence
+  $u_1 = u_3$, and $\pi(r_2, a_1) = s = \pi(r_1, a_1)$ forces $r_2 = r_1$ by injectivity
+  of the cyclic derangement $\pi(\cdot, a_1)$ (\code{blockPi\us inj}), so $u_1 = u_2 = u_3$.
+  Inspecting the three slot key maps:
+  \begin{itemize}
+    \item Slice~$1$ ($u_1$): $\mathbf{1}_{s_2=s_1}\mathbf{1}_{r_3=r_1}$ depends on $u_1$
+    only through the ordered intra-block edge $(r_1, s_1)$, taking at most
+    $W_1 = M(L-1)$ values (\code{edgeCode});
+    \item Slice~$2$ ($u_2$): depends on $u_2$ only through $s_2 \in \mathrm{Fin}\,M$, so $W_2 = M$;
+    \item Slice~$3$ ($u_3$): depends on $u_3$ only through $r_3 \in \mathrm{Fin}\,M$, so $W_3 = M$.
+  \end{itemize}
+  Thus $W = (M(L-1),\, M,\, M)$ --- \textbf{one heavy slot and two light slots}.
+
+  \item \textbf{$r_5$ ($2$ heavy, $1$ light; \code{block5APFree\us asymmetric\us bound}):}
+  Define
+  \[
+    T_5(u_1,u_2,u_3)
+    = \mathbf{1}_{(r_2,s_2) = (r_1,s_1)}\,\mathbf{1}_{r_3 = r_1}\,\mathbf{1}_{a_1+a_2+a_3=0}.
+  \]
+  If $T_5 \ne 0$, then $r := r_1 = r_2 = r_3$, $s := s_1 = s_2 \ne r$, and all five
+  points $(r,a_1)$, $(s,a_2)$, $(r,a_3)$, $(s,a_1)$, $(r,a_2)$ lie in $A$; \code{Block5APFree}
+  forces $a_1 = a_2 = a_3$, hence $u_1 = u_2 = u_3$. Here slots $1$ and $2$ each carry
+  the edge key $(r_j, s_j)$ ($W_1 = W_2 = M(L-1)$), while slot $3$ carries only
+  $r_3$ ($W_3 = M$).
+
+  \item \textbf{$r_6$ ($3$ heavy; \code{block6APFree\us elementary\us bound}):}
+  Define
+  \[
+    T_6(u_1,u_2,u_3)
+    = \mathbf{1}_{(r_2,s_2) = (r_1,s_1)}\,\mathbf{1}_{(r_3,s_3) = (r_1,s_1)}\,\mathbf{1}_{a_1+a_2+a_3=0}.
+  \]
+  All six points $(r,a_j), (s,a_j)$ ($j=1,2,3$) lie in $A$, giving
+  $W = (M(L-1), M(L-1), M(L-1))$ with zero Fox--Lov\'asz removal lemma.
+
+  \item \textbf{Odd primes $p \ge 3$ (\code{oddPrime\us oddStep3APFree\us asymmetric\us bound}):}
+  Replacing $a_1+a_2+a_3=0$ with $a_1 - 2a_2 + a_3 = 0$ over $\F_p^n$ in $T_4$ enforces
+  the odd-step $3$-AP $(r,a_1), (s,a_2), (r,a_3)$ in $\F_2^n \times \F_p^n$, yielding
+  $W = (M(L-1), M, M)$ with degree threshold $d_1 + d_2 + d_3 \ge (p-1)n - 2$ for every
+  odd prime $p \ge 3$.
+\end{enumerate}
+
+\subsection{Zero-float pure-\texorpdfstring{\code{Nat}}{Nat} Cram\'er--Chernoff optimization and headline bounds}
+
+For any $1 \le u \le v$, the multinomial Chernoff inequality (\code{exact\us multinomial\us chernoff})
+\[
+  M_p(p, n, d)\, u^d v^{(p-1)n} \le v^d \Bigl(\sum_{j=0}^{p-1} u^j v^{p-1-j}\Bigr)^n
+\]
+holds identically in $\mathbb{N}$ without floating-point arithmetic. Choosing
+$L = \lceil (p_L/q_L)^n \rceil$ and balancing the unpaired term $(q_L/p_L)^n \cdot p^n$
+against the heavy and light Cram\'er terms yields the explicit rational certificates in
+Table~\ref{tab:certs}, every single one discharged by \code{decide} inside
+\code{ExactRationalBases.lean}.
+
+\begin{table}[ht]
+\centering
+\caption{Exact zero-float Cram\'er--Chernoff parameters and resulting explicit bases
+(verified for all $n \ge 1$ in \code{ExactRationalBases.lean}).}
+\label{tab:certs}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+Target & $p_L/q_L$ & Heavy $d_1/n,\,u_1/v_1$ & Light $d_2/n,\,u_2/v_2$ & Cert.\ Base & Cont.\ Opt. & Prior / Trivial \\
+\midrule
+$r_4((\Z/6\Z)^n)$ & $47/44$ & $10/17,\;13/25$ & $12/17,\;12/19$ & $\mathbf{281/50=5.62}$ & $5.6176$ & $5.709$~\cite{PachPalincza2022} \\
+$r_5((\Z/6\Z)^n)$ & $20/19$ & $12/19,\;3/5$   & $14/19,\;7/10$  & $\mathbf{57/10=5.70}$  & $5.6939$ & $5.709$~\cite{PachPalincza2022} \\
+$r_6((\Z/6\Z)^n)$ & $24/23$ & $2/3,\;16/27$   & ---             & $\mathbf{23/4=5.75}$   & $5.7499$ & $5.709$~\cite{PachPalincza2022} \\
+Odd $3$-AP, $p=5$ & $12/11$ & $7/6,\;3/5$     & $17/12,\;7/10$  & $\mathbf{46/5=9.20}$   & $9.193$  & $10$ (trivial) \\
+Odd $3$-AP, $p=7$ & $10/9$  & $7/4,\;2/3$     & $17/8,\;3/4$    & $\mathbf{64/5=12.80}$  & $12.785$ & $14$ (trivial) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{theorem}[Explicit $r_4, r_5, r_6$ bounds on $(\Z/6\Z)^n$ and $(\Z/6t\Z)^n$]
+\label{thm:r4-562}
+For every integer $n \ge 1$ and every $t \ge 1$:
+\begin{align*}
+  r_4\bigl((\Z/6\Z)^n\bigr) &\le 4 \cdot 5.62^n + 3^n \le 5 \cdot 5.62^n, &
+  r_4\bigl((\Z/6t\Z)^n\bigr) &\le 5 \cdot (5.62\,t)^n, \\
+  r_5\bigl((\Z/6\Z)^n\bigr) &\le 4 \cdot 5.70^n + 3^n \le 5 \cdot 5.70^n, &
+  r_5\bigl((\Z/6t\Z)^n\bigr) &\le 5 \cdot (5.70\,t)^n, \\
+  r_6\bigl((\Z/6\Z)^n\bigr) &\le 4 \cdot 5.75^n + 3^n \le 5 \cdot 5.75^n, &
+  r_6\bigl((\Z/6t\Z)^n\bigr) &\le 5 \cdot (5.75\,t)^n.
+\end{align*}
+Moreover, $5.62 < 5.70 < 5.709$ and $(6/5.62)^{100} > (6/5.709)^{131}$ (zero axioms,
+\code{strict\us improvement\us over\us pach\us palincza\us 2022}), so the $r_4$
+exponential decay rate $\log(6/5.62)$ strictly exceeds $\log(6/5.709)$ by more than
+$31.6\%$.
+\end{theorem}
+
+\begin{theorem}[Unbalanced, non-abelian, and odd-prime extensions]
+\label{thm:odd-primes}
+\leavevmode
+\begin{enumerate}
+  \item (\code{r4\us unbalanced\us explicit\us 281}, \code{r5\us unbalanced\us explicit\us 285})
+  For all $M \ge 1$ and $n \ge 1$, every \code{Block4APFree} subset of
+  $\mathrm{Fin}\,M \times \F_3^n$ satisfies $|A| \le 4 M \cdot 2.81^n + 3^n$, and
+  every \code{Block5APFree} subset satisfies $|A| \le 4 M \cdot 2.85^n + 3^n$.
+  \item The asymmetric slice-rank bound holds verbatim in $G \times \F_3^n$ for any finite
+  group $G$ (abelian or non-abelian) partitioned into blocks whose intra-block ratios
+  $r^{-1}s$ have order~$2$ (\code{nonabelian\us group\us f3\us r4\us asymmetric\us bound}).
+  For example, the non-abelian group $S_3$ satisfies these axioms with
+  $M=6$ and $L=2$ (\code{s3Blocks}, \code{s3\us is\us nonabelian}).
+  \item (\code{oddPrime\us p5\us explicit\us 920}, \code{oddPrime\us p7\us explicit\us 1280})
+  For every $n \ge 1$, every odd-step $3$-AP-free subset of $\F_2^n \times \F_5^n$ has
+  size $\le 4 \cdot 9.20^n + 5^n$, and every odd-step $3$-AP-free subset of
+  $\F_2^n \times \F_7^n$ has size $\le 4 \cdot 12.80^n + 7^n$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proposition}[Single-Fiber Obstruction Control, \code{single\us fiber\us is\us proper4APFree}]
+\label{prop:single-fiber}
+For every $n \ge 0$, the full single fiber $\{0\} \times \F_3^n \subseteq (\Z/6\Z)^n$
+has cardinality $3^n$ and is proper $4$-AP-free.
+\end{proposition}
+
+\FloatBarrier
+
+\section{Pillar 2: Complement-Cap Lower Bounds and Exact Extremals}
+\label{sec:pillar2}
+
+\begin{theorem}[Universal Complement-Cap Lower Bound, \code{complement\us cap\us lower\us bound}]
+\label{thm:comp-cap}
+For every $n \ge 1$ and every cap set $C \subseteq \F_3^n$, the subset
+$A = (\{0\} \times (\F_3^n \setminus C)) \cup ((\mathrm{Fin}(2^n) \setminus \{0\}) \times C) \subseteq (\Z/6\Z)^n$
+is proper $4$-AP-free and satisfies
+\[
+  |A| = (2^n - 2)|C| + 3^n.
+\]
+In particular, instantiating $C$ with an explicit $9$-point cap set in $\F_3^3$
+(\code{cap9F3\us 3}) yields $r_4((\Z/6\Z)^3) \ge 81 > 72 = 2^3 r_3(\F_3^3)$
+(\code{r4\us z6\us 3\us ge\us 81}).
+\end{theorem}
+
+\begin{proof}
+Suppose $(r,a_1), (s,a_2), (r,a_3), (s,a_1)$ is a proper $4$-AP in $A$ with $r \ne s$
+and $a_1 + a_2 + a_3 = 0$ in $\F_3^n$. Since $a_1$ lies in both fibers $F_r$ and $F_s$,
+and $F_0 = \F_3^n \setminus C$ is disjoint from $F_t = C$ ($t \ne 0$), neither $r$ nor
+$s$ can equal $0$. Therefore $a_1, a_2, a_3 \in C$, contradicting that $C$ is a cap set.
+\end{proof}
+
+\begin{theorem}[Universal Two-Fiber Intersection Pigeonhole, \code{two\us fiber\us sum\us le\us 3n\us plus\us 1}]
+\label{thm:two-fiber}
+Let $A \subseteq (\Z/6\Z)^n$ be proper $4$-AP-free and let $r \ne s \in \mathrm{Fin}(2^n)$.
+If $F_r \cap F_s \ne \emptyset$, then $|F_r| + |F_s| \le 3^n + 1$. Consequently, at
+most one fiber of $A$ can exceed $(3^n + 1)/2$ (\code{at\us most\us one\us superhalf\us fiber\us z6}).
+\end{theorem}
+
+\begin{proof}
+Pick $a_0 \in F_r \cap F_s$. The involution $\varphi(a) = -a_0 - a$ on $\F_3^n$ maps
+every $a \in F_s \setminus \{a_0\}$ into $\F_3^n \setminus F_r$, since otherwise
+$(r,a_0), (s,a), (r,\varphi(a)), (s,a_0)$ forms a proper $4$-AP.
+\end{proof}
+
+\begin{theorem}[Exact Composite Extremals in Dimensions $1$ and $2$]
+\label{thm:extremals}
+In pure Lean~4 kernel reduction (zero \code{native\us decide}):
+\begin{enumerate}
+  \item $r_4(\Z/6\Z) = 4$, $r_5(\Z/6\Z) = 4$, and $r_6(\Z/6\Z) = 5$
+  (\code{r4\us z6\us 1\us exact}, \code{r5\us z6\us 1\us exact}, \code{r6\us z6\us 1\us exact}).
+  \item \textbf{One-line LP-dual proof of Pach--Palincza~\cite[Theorem~1.2]{PachPalincza2022}:}
+  $r_6((\Z/6\Z)^2) = 25$ (\code{r6\us z6\us sq\us exact}).
+  \item \textbf{New exact extremal:} $r_5((\Z/6\Z)^2) = 19$ (\code{r5\us z6\us sq\us exact}),
+  completing the strict separation $17 < 19 < 25$ alongside prior
+  $r_4((\Z/6\Z)^2) = 17$~\cite{Donahue2026CampaignV58}.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}[Proof sketch]
+Encode each fiber $F_r \subseteq \F_3^2$ as a $9$-bit mask ($0 \le m < 512$) and let
+$L_2(s)$ be the minimum number of full affine lines among the $12$ lines of $\F_3^2$
+contained in an $s$-element subset. Direct enumeration over $16 \times 32 = 512$ masks
+verifies $L_2(0,\dots,9) = (0,0,0,0,0,1,2,5,8,12)$ (\code{lineCount9\us ge\us lineCost}).
+For $r_6((\Z/6\Z)^2)$, no two fibers share a full line, so $\sum_{r=0}^3 L_2(|F_r|) \le 12$.
+Since the linear dual inequality
+\[
+  3s \le 16 + L_2(s) \qquad (0 \le s \le 9,\text{ tight at } s \in \{6,7,8\})
+\]
+holds universally (\code{three\us mul\us le\us 16\us add\us lineCost}), summing over $r=0,1,2,3$
+gives $3|A| \le 64 + 12 = 76$, hence $|A| \le \lfloor 76/3 \rfloor = 25$, attained by
+the $[6,6,7,6]$ witness masks $(504,438,351,238)$.
+
+For $r_5((\Z/6\Z)^2)$, distinct fibers $m_1, m_2$ cannot have a full line in $m_1$
+meeting $m_2$ in at least $2$ points (\code{compat5}). Precomputing $12$-bit line and
+pair masks over $16 \times 32$ chunks verifies two kernel facts:
+(i)~whenever $|m_1| \ge 5$ and \code{compat5}$(m_1,m_2)$ holds, $|m_1| + |m_2| \le 10$
+(\code{compat5\us pair\us sum\us le\us 10}), so any fiber of size $s \ge 6$ forces
+$|A| \le s + 3(10 - s) \le 18$; and
+(ii)~no $4$-clique of mutually $5$-AP-compatible $5$-subsets exists among the $126$
+size-$5$ subsets (\code{no\us four\us compat5\us size5}). Thus $|A| \le 19$, attained by
+the $[5,5,5,4]$ witness masks $(496,286,109,51)$.
+\end{proof}
+
+\FloatBarrier
+
+\section{Pillar 3: All-\texorpdfstring{$k$}{k}, All-Slot Generalized von Neumann and Telescoping}
+\label{sec:pillar3}
+
+For integers $N \ge 1$ and $m \ge 0$, define the unnormalized Gowers uniformity norm
+power $\|f\|_{U^m}^{2^m}$ (implemented as \code{gowersNormPow}) on $\Z/N\Z$ inductively
+by $\|f\|_{U^0}^1 = \sum_{x} f(x)$ and
+$\|f\|_{U^{s+1}}^{2^{s+1}} = \sum_{h} \|x \mapsto f(x)f(x+h)\|_{U^s}^{2^s}$,
+together with the symmetric $(m+1)$-AP multilinear form
+\[
+  \Lambda_{m+1}(f_0,\dots,f_m)
+  = \sum_{x \in \Z/N\Z} \sum_{d \in \Z/N\Z} \prod_{j=0}^{m} f_j(x + j d).
+\]
+Prior zero-Mathlib work~\cite{Donahue2026CampaignV58} proved the all-$k$ Generalized
+von Neumann inequality only with the last slot $f_m$ on the right-hand side. To obtain
+a faithful textbook Gowers~\cite{Gowers2001} statement (control by $\min_i \|f_i\|_{U^m}$)
+and to discharge all $m+1$ hybrid terms of indicator telescoping, arbitrary target slots
+$i \in \{0,\dots,m\}$ are required.
+
+\begin{theorem}[All-$k$, All-Slot, All-Coprime-$N$ Generalized von Neumann]
+\label{thm:allk-allslot-gvn}
+Let $m \ge 0$, let $N > m$ satisfy $\gcd(t, N) = 1$ for all $1 \le t \le m$, and let
+$B \ge 0$ be an integer. For every target slot $i \in \{0,\dots,m\}$ and every family
+$f_0,\dots,f_m : \Z/N\Z \to \Z$ satisfying $f_j(x)^2 \le B^2$ for all $j \ne i$ and all $x$,
+\[
+  \Lambda_{m+1}(f_0,\dots,f_m)^{2^m}
+  \le B^{m \cdot 2^m}\, N^{2^{m+1} - (m+1)}\, \|f_i\|_{U^m}^{2^m},
+\]
+formalized as \code{generalized\us von\us neumann\us all\us k\us all\us slot}.
+\end{theorem}
+
+\begin{proof}
+Extract slot $i$ from the product $\prod_{j=0}^m$ via \code{prodInt\us extract\us slot}
+and apply $m$ Cauchy--Schwarz elimination steps (\code{linForm\us general\us bound}) to
+the remaining $m$ slots $j \ne i$. The resulting shift multipliers are
+$c_{i,j} = (i - j) \bmod N$. When $j < i$, $c_{i,j} = i - j \in \{1,\dots,m\}$ is
+coprime to $N$; when $j > i$, $c_{i,j} = N - (j - i)$ is coprime to $N$ because
+$\gcd(N - d, N) = \gcd(d, N) = 1$ (\code{nat\us coprime\us sub\us of\us coprime}). Constructive
+coprime reindexing (\code{sumFin\us mul\us coprime}) then identifies the shifted norm with
+$\|f_i\|_{U^m}^{2^m}$.
+\end{proof}
+
+\begin{theorem}[Universal All-$k$ Indicator Telescoping and $k$-AP-Free Lower Bound]
+\label{thm:allk-telescoping}
+Let $m \ge 1$ ($k = m+1$), let $N > m$ satisfy $\gcd(t, N) = 1$ for all $1 \le t \le m$,
+and let $E \subseteq \Z/N\Z$ have balanced cleared-integer indicator
+$g_E(x) = N\mathbf{1}_E(x) - |E|$. Then
+\[
+  \bigl(N^{m+1} \operatorname{apCount}_{m+1}(E) - N^2 |E|^{m+1}\bigr)^{2^m}
+  \le (m+1)^{2^m}\, N^{m \cdot 2^m + 2^{m+1} - (m+1)}\, \|g_E\|_{U^m}^{2^m}
+\]
+(\code{apCount\us deviation\us gowers\us all\us k}). If $E$ is nonzero-step $(m+1)$-AP-free
+(equivalently proper $(m+1)$-AP-free under coprimality), then
+$\operatorname{apCount}_{m+1}(E) = |E|$, giving
+\[
+  \bigl(N^2 |E|^{m+1} - N^{m+1} |E|\bigr)^{2^m}
+  \le (m+1)^{2^m}\, N^{m \cdot 2^m + 2^{m+1} - (m+1)}\, \|g_E\|_{U^m}^{2^m}
+\]
+(\code{kap\us free\us gowers\us lower\us bound\us all\us k}). In particular, at $k = 5$ ($m = 4$),
+for every $N > 4$ with $\gcd(6, N) = 1$ (including every prime $p \ge 7$ and composite
+moduli such as $N = 25$),
+\[
+  \bigl(N^2 |E|^5 - N^5 |E|\bigr)^{16}
+  \le 5^{16}\, N^{91}\, \|N\mathbf{1}_E - |E|\|_{U^4}^{16}
+\]
+(\code{k5\us coprime6\us gvn\us telescoping\us corollary},
+\code{k5\us prime\us ge7\us gvn\us telescoping\us corollary}).
+\end{theorem}
+
+\begin{proof}
+Define hybrid tuples $\mathrm{hyb}(r)$ placing $C_E \equiv |E|$ in slots $j < r$ and
+$F_E = N\mathbf{1}_E$ in slots $j \ge r$. Telescoping from $r=0$ to $r=m+1$ expresses
+$N^{m+1}\operatorname{apCount}_{m+1}(E) - N^2|E|^{m+1}$ as the sum of $m+1$ multilinear
+forms whose $r$-th term places $g_E$ in slot $r$ and functions bounded in magnitude by
+$B = N$ in all slots $j \ne r$. Applying $2^m$-power H\"older
+(\code{int\us sumFin\us pow\us two\us pow\us le}) followed by Theorem~\ref{thm:allk-allslot-gvn}
+at each slot $r \in \{0,\dots,m\}$ yields the exact integer inequality.
+\end{proof}
+
+\FloatBarrier
+
+\section{Formal Verification Architecture and Reproducibility}
+\label{sec:verification}
+
+The entire development compiles under Lean~4.36.0 with \textbf{zero Mathlib}
+dependencies across $10$ proof modules plus Palomar \code{Challenge.lean},
+\code{Solution.lean}, and \code{VerifyAxioms.lean} (Table~\ref{tab:summary}):
+\begin{itemize}
+  \item \textbf{Strict build flags:} \code{autoImplicit = false} and
+  \code{warningAsError = true}, with zero \code{sorry}, zero \code{admit},
+  zero \code{native\us decide}, and zero custom axioms.
+  \item \textbf{Axiom audit:} Every one of the $19$ exported targets is audited by
+  \code{\#print axioms} strictly within \code{propext}, \code{Classical.choice}, and
+  \code{Quot.sound}, with \code{target\us strict\us improvement\us pach\us palincza}
+  depending on \emph{no} axioms.
+  \item \textbf{Independent kernel replay:} Re-checked from scratch via
+  \code{lake env leanchecker --fresh} on both \code{Solution} and
+  \code{CosetDerangementZ6}.
+  \item \textbf{Zero-float oracle and tamper test:} Cross-checked by the script
+  \code{scripts/verify\us coset\us derangement.py} (\code{--tamper-test}), which
+  self-audits its AST for zero floating-point literals or divisions and confirms live
+  kernel rejection of false theorems.
+\end{itemize}
+
+\begin{table}[ht]
+\centering
+\caption{Machine-checked modules in \code{CosetDerangementZ6} (zero Mathlib, zero \code{sorry}, zero \code{native\us decide}).}
+\label{tab:summary}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Module & Key Machine-Checked Results & Role \\
+\midrule
+\code{FpSliceRank.lean} & Constructive $\F_p$ linear algebra, Tao diagonal slice rank & Pillar~1 core \\
+\code{BlockDerangement.lean} & Cyclic block derangement $\pi$, unpaired and edge bounds & Pillar~1 core \\
+\code{Z6AsymmetricBound.lean} & Master bound, CRT, $6t$ cosets, non-abelian $G$, odd $p$ & Pillar~1 thms \\
+\code{ExactRationalBases.lean} & Pure-\code{Nat} Chernoff: $5.62^n, 5.70^n, 5.75^n, 9.20^n, 12.80^n$ & Pillar~1 certs \\
+\code{ComplementCapAndExtremals.lean} & Complement-cap ($81>72$), $2$-fiber, $1$D, $r_5=19$, $r_6=25$ & Pillar~2 thms \\
+\code{AllKAllSlotGvN.lean} & All-$k$ all-slot GvN, telescoping, $k=5$ $\gcd(6,N)=1$ & Pillar~3 thms \\
+\code{NonVacuityAndControls.lean} & Single-fiber $3^n$, non-abelian $S_3$, $p=7$ \& $N=25$ $U^4>0$ & Controls \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\FloatBarrier
+
+\begingroup
+\raggedright
+\bibliographystyle{amsplain}
+\bibliography{refs}
+\endgroup
+
+\end{document}
