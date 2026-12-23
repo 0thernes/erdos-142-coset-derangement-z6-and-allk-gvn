@@ -1,0 +1,26 @@
+{
+  "title": "Coset-Derangement Asymmetric Slice Rank on (Z/6Z)^n, Exact Composite Extremals, and All-k All-Slot Generalized von Neumann in Zero-Mathlib Lean 4",
+  "upload_type": "publication",
+  "publication_type": "preprint",
+  "description": "Zero-Mathlib, zero-floating-point Lean 4.36.0 formalization and AMS-LaTeX preprint introducing the coset-derangement asymmetric slice-rank method for composite product groups. Proves completely elementary, explicit-for-all-n>=1 exponential upper bounds r_4((Z/6Z)^n) <= 4*5.62^n + 3^n <= 5*5.62^n and r_5((Z/6Z)^n) <= 4*5.70^n + 3^n <= 5*5.70^n strictly improving Pach and Palincza (SIAM J. Discrete Math., 2022, 5.709^n) without regularity or Fox-Lovasz arithmetic triangle removal, plus elementary r_6((Z/6Z)^n) <= 5*5.75^n, unbalanced Fin M x F_3^n, all composite moduli (Z/6tZ)^n, non-abelian G x F_3^n (instantiated on S_3), and odd-step F_2^n x F_p^n (9.20^n at p=5, 12.80^n at p=7). Also establishes the universal Complement-Cap lower bound r_4((Z/6Z)^3) >= 81, exact composite extremals r_5((Z/6Z)^2)=19 and one-line LP-dual r_6((Z/6Z)^2)=25, and the constructive all-k, all-slot Generalized von Neumann theorem with universal all-k k-AP indicator telescoping. Erdos Problem #142 remains open. Not peer reviewed.",
+  "creators": [
+    {
+      "name": "Donahue, Alexander Stephen",
+      "affiliation": "Independent Researcher, Spokane, WA, USA",
+      "orcid": "0009-0006-8168-9648"
+    }
+  ],
+  "keywords": [
+    "Erdos Problem 142",
+    "Slice Rank",
+    "Arithmetic Progressions",
+    "Gowers Uniformity Norms",
+    "Generalized von Neumann Theorem",
+    "Composite Product Groups",
+    "Lean 4 Formalization",
+    "Additive Combinatorics"
+  ],
+  "license": "cc-by-4.0",
+  "access_right": "open",
+  "notes": "Not peer reviewed. AI assistance (Lean 4 proof engineering and LaTeX typesetting) transparently disclosed; every proof is independently checked by the Lean 4.36.0 kernel, lake env leanchecker --fresh, and an AST-audited zero-float Python oracle."
+}
